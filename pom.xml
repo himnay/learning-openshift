@@ -17,7 +17,7 @@
     <description>Spring Boot Book CRUD microservice used as a vehicle to learn OpenShift — Routes, Projects, DeploymentConfig/BuildConfig/ImageStream, SCC, Templates — and how they differ from EKS/vanilla Kubernetes</description>
 
     <properties>
-        <java.version>25</java.version>
+        <java.version>27</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
 
     </properties>

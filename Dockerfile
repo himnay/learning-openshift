@@ -12,7 +12,7 @@
 FROM scratch AS m2
 
 # ---- build stage ----
-FROM eclipse-temurin:25-jdk-alpine AS build
+FROM eclipse-temurin:27-jdk-alpine AS build
 WORKDIR /workspace
 RUN apk add --no-cache maven
 COPY --from=m2 / /tmp/parents/com/org/
@@ -24,7 +24,7 @@ RUN --mount=type=cache,target=/root/.m2/repository \
     cp target/learning-openshift-*.jar /workspace/app.jar
 
 # ---- run stage ----
-FROM eclipse-temurin:25-jre-alpine
+FROM eclipse-temurin:27-jre-alpine
 # OpenShift ignores the numeric USER at runtime — SCC assigns a random UID from the
 # namespace's allocated range (see openshift/scc.yaml) — but that UID is always a member
 # of GID 0, so group 0 (the existing `root` group) must own writable paths.
