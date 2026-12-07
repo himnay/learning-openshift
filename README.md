@@ -6,7 +6,8 @@ self-managed <strong>Kubernetes</strong> cluster (<code>kops</code>, <code>kubea
 a managed cloud Kubernetes service (<strong>Amazon EKS</strong>), and the older PaaS model
 (<strong>Pivotal/VMware Tanzu Cloud Foundry</strong>).</p>
 
-## <span style="color:hsl(355,80%,58%)">Table of Contents</span>
+<a id="table-of-contents"></a>
+## <span style="color:hsl(355,80%,58%)"><a name="h-00-table-of-contents"><img src="images/icons/heading/README/00-table-of-contents.svg" height="36" align="middle" alt="Table of Contents"></a></span>
 
 1. 🎯 [Purpose of this repo](#1-purpose-of-this-repo)
 2. 🧰 [Stack](#2-stack)
@@ -42,7 +43,7 @@ a managed cloud Kubernetes service (<strong>Amazon EKS</strong>), and the older 
 ---
 
 <a id="1-purpose-of-this-repo"></a>
-## <span style="color:hsl(132,80%,58%)">1. 🎯 Purpose of this repo</span>
+## <span style="color:hsl(132,80%,58%)">1. 🎯 <a name="h-01-purpose-of-this-repo"><img src="images/icons/heading/README/01-purpose-of-this-repo.svg" height="36" align="middle" alt="Purpose of this repo"></a></span>
 
 <ul>
 
@@ -66,7 +67,7 @@ a managed cloud Kubernetes service (<strong>Amazon EKS</strong>), and the older 
 ---
 
 <a id="2-stack"></a>
-## <span style="color:hsl(270,80%,58%)">2. 🧰 Stack</span>
+## <span style="color:hsl(270,80%,58%)">2. 🧰 <a name="h-02-stack"><img src="images/icons/heading/README/02-stack.svg" height="36" align="middle" alt="Stack"></a></span>
 
 | Component        | Version / Detail                                  |
 |-------------------|-----------------------------------------------------|
@@ -87,7 +88,7 @@ a managed cloud Kubernetes service (<strong>Amazon EKS</strong>), and the older 
 ---
 
 <a id="3-architecture"></a>
-## <span style="color:hsl(47,80%,50%)">3. 🏗️ Architecture</span>
+## <span style="color:hsl(47,80%,50%)">3. 🏗️ <a name="h-03-architecture"><img src="images/icons/heading/README/03-architecture.svg" height="36" align="middle" alt="Architecture"></a></span>
 
 ```mermaid
 flowchart LR
@@ -114,7 +115,7 @@ covered in [Section 9](#9-openshift-deep-dive).
 ---
 
 <a id="4-quick-start"></a>
-## <span style="color:hsl(185,80%,58%)">4. 🚀 Quick Start</span>
+## <span style="color:hsl(185,80%,58%)">4. 🚀 <a name="h-04-quick-start"><img src="images/icons/heading/README/04-quick-start.svg" height="36" align="middle" alt="Quick Start"></a></span>
 
 ### <span style="color:hsl(322,80%,58%)">4.1 Local (Docker Compose + `mvn spring-boot:run`)</span>
 
@@ -178,7 +179,7 @@ oc process -f openshift/template.yaml \
 ---
 
 <a id="5-rest-api-reference"></a>
-## <span style="color:hsl(15,80%,58%)">5. 📖 REST API Reference</span>
+## <span style="color:hsl(15,80%,58%)">5. 📖 <a name="h-05-rest-api-reference"><img src="images/icons/heading/README/05-rest-api-reference.svg" height="36" align="middle" alt="REST API Reference"></a></span>
 
 Base path: `/api/v1/books`
 
@@ -254,7 +255,7 @@ curl -s "$BASE/1"
 ---
 
 <a id="6-testing-strategy"></a>
-## <span style="color:hsl(290,80%,58%)">6. 🧪 Testing Strategy</span>
+## <span style="color:hsl(290,80%,58%)">6. 🧪 <a name="h-06-testing-strategy"><img src="images/icons/heading/README/06-testing-strategy.svg" height="36" align="middle" alt="Testing Strategy"></a></span>
 
 | Layer                    | Class                          | What it proves                                                        | Spring context loaded? |
 |---------------------------|----------------------------------|--------------------------------------------------------------------------|--------------------------|
@@ -277,7 +278,7 @@ mvn test
 ---
 
 <a id="7-project-structure"></a>
-## <span style="color:hsl(67,80%,50%)">7. 📁 Project Structure</span>
+## <span style="color:hsl(67,80%,50%)">7. 📁 <a name="h-07-project-structure"><img src="images/icons/heading/README/07-project-structure.svg" height="36" align="middle" alt="Project Structure"></a></span>
 
 ```
 learning-openshift/
@@ -304,7 +305,7 @@ learning-openshift/
 ---
 
 <a id="8-command-reference--everything-used-to-buildruntest-this-repo"></a>
-## <span style="color:hsl(205,80%,58%)">8. 🔨 Command Reference — everything used to build/run/test this repo</span>
+## <span style="color:hsl(205,80%,58%)">8. 🔨 <a name="h-08-command-reference-everything-used-to-build-run-test-this-repo"><img src="images/icons/heading/README/08-command-reference-everything-used-to-build-run-test-this-repo.svg" height="36" align="middle" alt="Command Reference — everything used to build/run/test this repo"></a></span>
 
 ### <span style="color:hsl(342,80%,58%)">8.1 Maven</span>
 
@@ -344,7 +345,7 @@ learning-openshift/
 ---
 
 <a id="9-openshift-deep-dive"></a>
-## <span style="color:hsl(310,80%,58%)">9. ☸️ OpenShift Deep Dive</span>
+## <span style="color:hsl(310,80%,58%)">9. ☸️ <a name="h-09-openshift-deep-dive"><img src="images/icons/heading/README/09-openshift-deep-dive.svg" height="36" align="middle" alt="OpenShift Deep Dive"></a></span>
 
 <a id="91-what-openshift-actually-is"></a>
 ### <span style="color:hsl(87,80%,58%)">9.1 What OpenShift actually is</span>
@@ -626,7 +627,7 @@ the API server and **enforce nothing** without Calico/Cilium installed.
 ---
 
 <a id="10-openshift-manifest-reference-openshift"></a>
-## <span style="color:hsl(350,80%,58%)">10. 📦 OpenShift Manifest Reference (`openshift/`)</span>
+## <span style="color:hsl(350,80%,58%)">10. 📦 <a name="h-10-openshift-manifest-reference-openshift"><img src="images/icons/heading/README/10-openshift-manifest-reference-openshift.svg" height="36" align="middle" alt="OpenShift Manifest Reference (openshift/)"></a></span>
 
 | File                                | Kind(s)                          | OpenShift-only? | Demonstrates |
 |--------------------------------------|-------------------------------------|:---:|---|
@@ -652,7 +653,7 @@ the API server and **enforce nothing** without Calico/Cilium installed.
 ---
 
 <a id="11-probes--observability"></a>
-## <span style="color:hsl(127,80%,58%)">11. 🩺 Probes & Observability</span>
+## <span style="color:hsl(127,80%,58%)">11. 🩺 <a name="h-11-probes-observability"><img src="images/icons/heading/README/11-probes-observability.svg" height="36" align="middle" alt="Probes &amp; Observability"></a></span>
 
 | Endpoint                          | Used by                          |
 |--------------------------------------|--------------------------------------|
@@ -671,7 +672,7 @@ configured to include the `db` health indicator group in `application.yml`.
 ---
 
 <a id="12-oc-cli-command-reference"></a>
-## <span style="color:hsl(265,80%,58%)">12. 🔧 `oc` CLI Command Reference</span>
+## <span style="color:hsl(265,80%,58%)">12. 🔧 <a name="h-12-oc-cli-command-reference"><img src="images/icons/heading/README/12-oc-cli-command-reference.svg" height="36" align="middle" alt="oc CLI Command Reference"></a></span>
 
 | Command | Purpose |
 |---|---|
@@ -697,7 +698,7 @@ configured to include the `db` health indicator group in `application.yml`.
 ---
 
 <a id="13-troubleshooting"></a>
-## <span style="color:hsl(42,80%,58%)">13. 🐛 Troubleshooting</span>
+## <span style="color:hsl(42,80%,58%)">13. 🐛 <a name="h-13-troubleshooting"><img src="images/icons/heading/README/13-troubleshooting.svg" height="36" align="middle" alt="Troubleshooting"></a></span>
 
 <ul>
 
@@ -731,7 +732,7 @@ configured to include the `db` health indicator group in `application.yml`.
 ---
 
 <a id="14-references"></a>
-## <span style="color:hsl(180,80%,58%)">14. 🔗 References</span>
+## <span style="color:hsl(180,80%,58%)">14. 🔗 <a name="h-14-references"><img src="images/icons/heading/README/14-references.svg" height="36" align="middle" alt="References"></a></span>
 
 <ul>
 
@@ -755,7 +756,7 @@ Sources consulted for the platform comparisons in [§9](#9-openshift-deep-dive):
 ---
 
 <a id="15-interview-talking-points"></a>
-## <span style="color:hsl(317,80%,58%)">15. 💬 Interview talking points</span>
+## <span style="color:hsl(317,80%,58%)">15. 💬 <a name="h-15-interview-talking-points"><img src="images/icons/heading/README/15-interview-talking-points.svg" height="36" align="middle" alt="Interview talking points"></a></span>
 
 <ul>
 
