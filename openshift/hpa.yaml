@@ -23,12 +23,9 @@ spec:
         target:
           type: Utilization
           averageUtilization: 70
-    - type: Resource
-      resource:
-        name: memory
-        target:
-          type: Utilization
-          averageUtilization: 75
+    # No memory metric on purpose. Utilization is measured against the *request* (384Mi), and this
+    # app uses about 360Mi (94%) even when idle: with a memory target of, say, 75% the HPA would
+    # always run maxReplicas. A JVM also rarely gives memory back, so it says little about load.
   behavior:
     scaleDown:
       stabilizationWindowSeconds: 120

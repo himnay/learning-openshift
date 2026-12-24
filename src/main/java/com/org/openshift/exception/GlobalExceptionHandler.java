@@ -1,11 +1,11 @@
 package com.org.openshift.exception;
 
-import jakarta.validation.ConstraintViolationException;
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -32,6 +32,16 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
+    /** Two writes racing on one isbn both pass the service check; the unique constraint rejects the second. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        ProblemDetail problem =
+                ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "The request conflicts with stored data");
+        problem.setTitle("Duplicate resource");
+        problem.setType(URI.create("https://learning-openshift/errors/conflict"));
+        return problem;
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ProblemDetail handleValidation(MethodArgumentNotValidException ex) {
         Map<String, String> fieldErrors = new LinkedHashMap<>();
@@ -43,14 +53,6 @@ public class GlobalExceptionHandler {
         problem.setTitle("Invalid request body");
         problem.setType(URI.create("https://learning-openshift/errors/validation"));
         problem.setProperty("errors", fieldErrors);
-        return problem;
-    }
-
-    @ExceptionHandler(ConstraintViolationException.class)
-    ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problem.setTitle("Constraint violation");
-        problem.setType(URI.create("https://learning-openshift/errors/constraint-violation"));
         return problem;
     }
 }

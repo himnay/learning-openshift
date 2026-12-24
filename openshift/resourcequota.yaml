@@ -1,8 +1,7 @@
 # ResourceQuota — standard k8s object, but far more central to daily life on OpenShift:
-# every Project (see README's Project-vs-Namespace section) commonly ships with a quota
-# from day one because OpenShift is usually a shared multi-tenant cluster with many teams'
-# Projects coexisting, whereas an EKS cluster is more often single-team/single-workload per
-# cluster with cluster-autoscaler doing the capacity planning instead.
+# an OpenShift cluster is usually shared by many teams, so administrators commonly give every
+# Project a quota (OpenShift doesn't create one by itself, see README section 3.3). An EKS
+# cluster more often belongs to one team, and the cluster autoscaler does the capacity planning.
 apiVersion: v1
 kind: ResourceQuota
 metadata:

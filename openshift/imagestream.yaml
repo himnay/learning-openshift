@@ -1,8 +1,8 @@
 # ImageStream — an OpenShift-only concept (no k8s/EKS equivalent). It is a stable, movable
 # alias over one or more physical image locations (internal registry tags, or an external
-# registry via `importPolicy`). Both BuildConfigs below point their `output` at this
-# ImageStream's `:latest` tag; the Deployment's DeploymentConfig equivalent can subscribe to
-# it via an ImageChangeTrigger for automatic redeploy — see deploymentconfig.yaml.
+# registry via `importPolicy`). Both BuildConfigs push to this ImageStream's `:latest` tag, and
+# deployment.yaml (annotation) and deploymentconfig.yaml (ImageChange trigger) redeploy when
+# that tag moves.
 apiVersion: image.openshift.io/v1
 kind: ImageStream
 metadata:

@@ -1,7 +1,7 @@
 # NetworkPolicy — standard k8s object; enforcement engine differs by platform. OpenShift's
 # default CNI (OVN-Kubernetes since OCP 4.12, previously OpenShift SDN) enforces these
-# natively. EKS enforces NetworkPolicy only if the VPC CNI is paired with an add-on like
-# Calico or Cilium — it is NOT enforced out of the box the way it is on OpenShift.
+# natively. On EKS the AWS VPC CNI can enforce them too, but that feature is off until you
+# enable it (enableNetworkPolicy), so a new EKS cluster accepts this file and ignores it.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -14,17 +14,19 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Only the Route's namespace-local router pods (or, without Route in front, same-namespace
-    # peers) may reach the app port — same-namespace default-deny stance, opt-in for the router.
+    # Only the router pods, which run in the openshift-ingress namespace, may reach the app
+    # port. Everything else is refused, other pods in this Project included.
+    # On clusters whose router runs on the host network (common on bare metal and single-node
+    # clusters), its traffic matches policy-group.network.openshift.io/host-network: "" instead.
     - from:
         - namespaceSelector:
             matchLabels:
-              network.openshift.io/policy-group: ingress
+              policy-group.network.openshift.io/ingress: ""
       ports:
         - protocol: TCP
           port: 8080
   egress:
-    # Allow egress to the Postgres Service pods and to DNS — deny-by-default otherwise.
+    # The app may only call Postgres and DNS.
     - to:
         - podSelector:
             matchLabels:
@@ -33,9 +35,13 @@ spec:
         - protocol: TCP
           port: 5432
     - to:
-        - namespaceSelector: {}
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: openshift-dns
       ports:
+        # The DNS Service listens on 53, but a NetworkPolicy is checked against the pod behind
+        # the Service, and OpenShift's DNS pods listen on 5353 (upstream CoreDNS pods use 53).
         - protocol: UDP
-          port: 53
+          port: 5353
         - protocol: TCP
-          port: 53
+          port: 5353

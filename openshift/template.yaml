@@ -1,6 +1,5 @@
-# Template — OpenShift-only; no k8s/EKS equivalent (closest analogues elsewhere are Helm
-# charts or Kustomize overlays, both third-party/CNCF tools you install yourself — Template
-# processing is a built-in API verb, `oc process`, on every OpenShift cluster).
+# Template — OpenShift-only. Elsewhere you would use Helm charts (a separate tool) or Kustomize
+# overlays (built into `kubectl apply -k`). `oc process` works on every OpenShift cluster.
 #
 # Bundles ImageStream + BuildConfig + Deployment + Service + Route into one parameterized,
 # repeatable unit — this is what a "New App from Catalog" click in the web console
@@ -98,16 +97,31 @@ objects:
               env:
                 - name: JDK_JAVA_OPTIONS
                   value: "-Xms256m -Xmx512m -XX:MaxMetaspaceSize=128m -XX:+UseG1GC"
+              # Probes and securityContext as in deployment.yaml, which explains them.
+              startupProbe:
+                httpGet:
+                  path: /actuator/health/liveness
+                  port: 8080
+                failureThreshold: 30
+                periodSeconds: 2
               readinessProbe:
                 httpGet:
                   path: /actuator/health/readiness
                   port: 8080
-                initialDelaySeconds: 15
+                timeoutSeconds: 5
               livenessProbe:
                 httpGet:
                   path: /actuator/health/liveness
                   port: 8080
-                initialDelaySeconds: 30
+                periodSeconds: 30
+                timeoutSeconds: 5
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: ["ALL"]
+                runAsNonRoot: true
+                seccompProfile:
+                  type: RuntimeDefault
               resources:
                 requests:
                   cpu: 250m
@@ -157,7 +171,7 @@ parameters:
     value: main
   - name: APP_HOSTNAME
     displayName: Public route hostname
-    value: learning-openshift.apps.example-cluster.com
+    description: Leave empty to let the cluster generate one
   - name: REPLICAS
     displayName: Number of replicas
     value: "2"

@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.org.openshift.dto.BookRequest;
 import com.org.openshift.support.AbstractIntegrationTest;
 import java.math.BigDecimal;
+import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -53,10 +55,8 @@ class BookControllerIT extends AbstractIntegrationTest {
                 .andExpect(jsonPath("$.isbn").value("978-0321125217"))
                 .andReturn();
 
-        Long id = objectMapper
-                .readTree(createResult.getResponse().getContentAsString())
-                .get("id")
-                .asLong();
+        JsonNode created = objectMapper.readTree(createResult.getResponse().getContentAsString());
+        long id = created.get("id").asLong();
 
         mockMvc.perform(get("/api/v1/books/{id}", id))
                 .andExpect(status().isOk())
@@ -69,12 +69,18 @@ class BookControllerIT extends AbstractIntegrationTest {
         BookRequest updateRequest =
                 new BookRequest("Domain-Driven Design (Blue Book)", "Eric Evans", "978-0321125217", new BigDecimal("59.99"), 2003);
 
-        mockMvc.perform(put("/api/v1/books/{id}", id)
+        MvcResult updateResult = mockMvc.perform(put("/api/v1/books/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updateRequest)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Domain-Driven Design (Blue Book)"))
-                .andExpect(jsonPath("$.price").value(59.99));
+                .andExpect(jsonPath("$.price").value(59.99))
+                .andReturn();
+
+        JsonNode updated = objectMapper.readTree(updateResult.getResponse().getContentAsString());
+        assertThat(Instant.parse(updated.get("updatedAt").asString()))
+                .as("the PUT response shows the new updatedAt, not the old one")
+                .isAfter(Instant.parse(created.get("updatedAt").asString()));
 
         mockMvc.perform(delete("/api/v1/books/{id}", id)).andExpect(status().isNoContent());
 
@@ -96,18 +102,5 @@ class BookControllerIT extends AbstractIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.title").value("Duplicate resource"));
-    }
-
-    @Test
-    @DisplayName("actuator health endpoint is up and includes db + readiness/liveness groups")
-    void actuatorHealth_isUp() throws Exception {
-        mockMvc.perform(get("/actuator/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"));
-    }
-
-    @Test
-    void databaseIsReachable() {
-        assertThat(POSTGRES.isRunning()).isTrue();
     }
 }

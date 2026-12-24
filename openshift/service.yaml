@@ -1,6 +1,6 @@
 # Standard k8s Service (ClusterIP) — identical on OpenShift/EKS/any k8s. Internal
 # load balancing across the Deployment's pods is handled by kube-proxy the same way
-# everywhere; see learning-k8s-openshift.md §17 for how this composes with a Route.
+# everywhere; see learning-k8s-openshift.md §12.
 apiVersion: v1
 kind: Service
 metadata:
@@ -18,9 +18,8 @@ spec:
       protocol: TCP
   sessionAffinity: None
 ---
-# Headless-less second Service fronting the Postgres StatefulSet/Deployment, referenced by
-# openshift/configmap.yaml's POSTGRES_HOST. Not OpenShift-specific — included for a
-# self-contained manifest set.
+# The Service in front of Postgres (postgres.yaml). The app finds it by name: this is the
+# POSTGRES_HOST in configmap.yaml.
 apiVersion: v1
 kind: Service
 metadata:

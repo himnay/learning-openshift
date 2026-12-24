@@ -104,7 +104,7 @@ class BookServiceTest {
     }
 
     @Test
-    @DisplayName("update() overwrites fields and bumps updatedAt via the entity")
+    @DisplayName("update() overwrites the fields and flushes before it builds the response")
     void update_existing_updatesFields() {
         Book existing = persistedBook();
         when(bookRepository.findById(1L)).thenReturn(Optional.of(existing));
@@ -115,6 +115,19 @@ class BookServiceTest {
 
         assertThat(response.title()).isEqualTo("Clean Code (2nd ed.)");
         assertThat(response.price()).isEqualByComparingTo("44.99");
+        verify(bookRepository).flush();
+    }
+
+    @Test
+    @DisplayName("update() rejects an isbn that belongs to another book")
+    void update_isbnOfAnotherBook_throws() {
+        Book other = Book.builder().id(2L).isbn("978-0134685991").build();
+        when(bookRepository.findById(1L)).thenReturn(Optional.of(persistedBook()));
+        when(bookRepository.findByIsbn("978-0134685991")).thenReturn(Optional.of(other));
+
+        BookRequest request = new BookRequest("Clean Code", "Robert C. Martin", "978-0134685991", new BigDecimal("39.99"), 2008);
+
+        assertThatThrownBy(() -> bookService.update(1L, request)).isInstanceOf(DuplicateResourceException.class);
     }
 
     @Test

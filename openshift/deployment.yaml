@@ -2,7 +2,7 @@
 # conformant k8s. This is the *recommended* modern path on OpenShift too (OCP 4.14+
 # deprecates DeploymentConfig — see deploymentconfig.yaml for the legacy comparison).
 # The only OpenShift-specific things touching this workload live in the surrounding
-# objects: Route (not Ingress), SCC (not a PodSecurityPolicy/IRSA), ImageStream triggers.
+# objects: Route (not Ingress), SCC (next to Pod Security Admission), ImageStream triggers.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -40,9 +40,9 @@ spec:
                 name: learning-openshift-db-secret
           env:
             # Read by the `java` launcher itself, so it reaches the JVM under the Dockerfile's
-            # exec-form `java -jar` ENTRYPOINT and under the S2I image's run script alike. The
-            # JAVA_OPTS used here before is only a wrapper-script convention: the Dockerfile
-            # image ignored it, and the pods ran with default heap/metaspace settings.
+            # exec-form `java -jar` ENTRYPOINT and under the S2I image's run script alike.
+            # JAVA_OPTS would not: it is only a wrapper-script convention, which the Dockerfile
+            # image ignores. (The S2I image has no /app/logs, so there a heap dump can't be saved.)
             - name: JDK_JAVA_OPTIONS
               value: "-Xms256m -Xmx512m -XX:MaxMetaspaceSize=128m -XX:+UseG1GC -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/app/logs"
           livenessProbe:
@@ -61,9 +61,12 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 5
             failureThreshold: 3
+          # Until this succeeds (at most 30 x 2s), the two probes above don't run. It asks for
+          # liveness, not /actuator/health: that one includes the database, so a database outage
+          # during a rollout would kill pods that are fine.
           startupProbe:
             httpGet:
-              path: /actuator/health
+              path: /actuator/health/liveness
               port: 8080
             failureThreshold: 30
             periodSeconds: 2

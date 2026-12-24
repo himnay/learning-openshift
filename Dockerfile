@@ -8,9 +8,10 @@
 # The parent POMs (com.org.llm:super-pom -> com.org.learning:learning-bom) are not on
 # Maven Central. Locally, hand them to the build as a named context:
 #   docker build --build-context m2=$HOME/.m2/repository/com/org -t learning-openshift .
-# In-cluster, deploy both to an internal repository (Nexus/Artifactory) and point Maven at it
-# (a settings.xml build secret, COPY'd into /root/.m2 in the build stage) — otherwise the
-# build stage cannot resolve the parent.
+# In-cluster, deploy both to an internal repository (Nexus/Artifactory) and point Maven at it:
+# add a settings.xml to the build as a secret (BuildConfig `source.secrets`), COPY it to
+# /workspace and call `./mvnw -s settings.xml …`. Don't COPY it into /root/.m2: the cache mount
+# below hides whatever the image has there. Without the parents the build cannot start.
 
 # ---- optional local Maven repo (empty unless --build-context m2=... is passed) ----
 FROM scratch AS m2

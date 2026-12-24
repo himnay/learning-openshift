@@ -1,6 +1,6 @@
 # LimitRange — standard k8s object. Supplies default requests/limits to any container in
 # the Project that doesn't declare its own, and rejects ones that fall outside [min, max].
-# Paired with the ResourceQuota above: the quota caps the Project's total consumption, the
+# Paired with resourcequota.yaml: the quota caps the Project's total consumption, the
 # LimitRange keeps any single container from being defined without bounds at all.
 apiVersion: v1
 kind: LimitRange

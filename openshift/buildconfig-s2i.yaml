@@ -42,8 +42,10 @@ spec:
     - type: ConfigChange
     - type: ImageChange # rebuild when Red Hat publishes a new openjdk-25 builder
       imageChange: {}
-    # GitHub webhook trigger — rebuild automatically on push. The generated secret must be
-    # registered against this exact URL in the GitHub repo's webhook settings.
+    # GitHub webhook trigger — rebuild automatically on push. Create the secret first:
+    #   oc create secret generic learning-openshift-github-webhook-secret \
+    #     --from-literal=WebHookSecretKey=$(openssl rand -hex 20)
+    # then `oc describe bc/learning-openshift-s2i` prints the URL to register in GitHub.
     - type: GitHub
       github:
         secretReference:

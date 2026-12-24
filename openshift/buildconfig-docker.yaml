@@ -41,7 +41,6 @@ spec:
     git:
       uri: https://github.com/himnay/learning-openshift.git
       ref: main
-    dockerfile: null # use the repo's own Dockerfile at the source root
   strategy:
     type: Docker
     dockerStrategy:

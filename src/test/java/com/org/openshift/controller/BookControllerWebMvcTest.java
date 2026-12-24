@@ -1,7 +1,6 @@
 package com.org.openshift.controller;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -9,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -24,6 +24,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -49,6 +50,21 @@ class BookControllerWebMvcTest {
     }
 
     @Test
+    @DisplayName("POST /api/v1/books — values that do not fit their column return 400")
+    void create_valuesTooLargeForTheirColumns_returns400() throws Exception {
+        BookRequest invalid = new BookRequest("t".repeat(256), "a".repeat(256), "1".repeat(33), new BigDecimal("123456789.99"), 2008);
+
+        mockMvc.perform(post("/api/v1/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.title").exists())
+                .andExpect(jsonPath("$.errors.author").exists())
+                .andExpect(jsonPath("$.errors.isbn").exists())
+                .andExpect(jsonPath("$.errors.price").exists());
+    }
+
+    @Test
     @DisplayName("POST /api/v1/books — valid request returns 201 with Location header")
     void create_validRequest_returns201() throws Exception {
         BookRequest request = new BookRequest("Clean Code", "Robert C. Martin", "978-0132350884", new BigDecimal("39.99"), 2008);
@@ -58,6 +74,7 @@ class BookControllerWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/v1/books/1"))
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.isbn").value("978-0132350884"));
     }
@@ -85,6 +102,19 @@ class BookControllerWebMvcTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/books — losing a race on one isbn returns 409, not 500")
+    void create_uniqueConstraintViolated_returns409() throws Exception {
+        BookRequest request = new BookRequest("Clean Code", "Robert C. Martin", "978-0132350884", new BigDecimal("39.99"), 2008);
+        when(bookService.create(any(BookRequest.class))).thenThrow(new DataIntegrityViolationException("uq_books_isbn"));
+
+        mockMvc.perform(post("/api/v1/books")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detail").value("The request conflicts with stored data"));
     }
 
     @Test
@@ -121,6 +151,6 @@ class BookControllerWebMvcTest {
     @DisplayName("DELETE /api/v1/books/{id} returns 204")
     void delete_existing_returns204() throws Exception {
         mockMvc.perform(delete("/api/v1/books/1")).andExpect(status().isNoContent());
-        verify(bookService).delete(anyLong());
+        verify(bookService).delete(1L);
     }
 }

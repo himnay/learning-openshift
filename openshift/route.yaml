@@ -9,14 +9,15 @@ metadata:
   labels:
     app: learning-openshift
   annotations:
-    # HAProxy-specific timeout override — no k8s/Ingress-nginx equivalent annotation is
-    # this direct; nginx-ingress uses a differently-named annotation for the same idea.
+    # How long HAProxy waits for the app's answer (default 30s).
     haproxy.router.openshift.io/timeout: 60s
-    # Ensures repeat requests from the same client land on the same pod — HAProxy-level
-    # session affinity, distinct from the Service's own sessionAffinity field.
+    # How HAProxy picks a pod for a new client. It doesn't decide what happens to the next
+    # request: an edge route sets a cookie that keeps a browser on the same pod, unless
+    # haproxy.router.openshift.io/disable_cookies is "true".
     haproxy.router.openshift.io/balance: roundrobin
 spec:
-  host: learning-openshift.apps.example-cluster.com # vanity hostname — set per-cluster
+  # No `host`: OpenShift generates <route>-<project>.<the cluster's apps domain>, which works on
+  # every cluster. Set `host: books.example.com` for a name of your own, and point DNS at the router.
   to:
     kind: Service
     name: learning-openshift

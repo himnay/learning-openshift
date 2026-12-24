@@ -56,6 +56,7 @@ public class BookService {
         book.setIsbn(request.isbn());
         book.setPrice(request.price());
         book.setPublishedYear(request.publishedYear());
+        bookRepository.flush(); // runs @PreUpdate now, so the response carries the new updatedAt
         return toResponse(book);
     }
 
