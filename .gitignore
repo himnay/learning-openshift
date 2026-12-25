@@ -22,4 +22,7 @@ HELP.md
 *.env.local
 
 ### Logs ###
-logs/
+
+# logs of the applications, and the accepted Splunk terms
+**/logs/*
+!/logs/.gitkeep

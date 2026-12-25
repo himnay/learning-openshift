@@ -12,6 +12,7 @@ This README first gets the app running, then explains OpenShift one concept at a
    - 2.1 [On your machine](#21-on-your-machine)
    - 2.2 [On OpenShift](#22-on-openshift)
    - 2.3 [On OpenShift with one command](#23-on-openshift-with-one-command)
+   - 2.4 [Logs in Splunk](#24-logs-in-splunk)
 3. ☸️ [OpenShift, one concept at a time](#3-openshift-one-concept-at-a-time)
    - 3.1 [What OpenShift is](#31-what-openshift-is)
    - 3.2 [How the platform is put together](#32-how-the-platform-is-put-together)
@@ -126,6 +127,22 @@ oc process -f openshift/template.yaml \
   -p GIT_URI=https://github.com/himnay/learning-openshift.git \
   | oc apply -f -
 ```
+
+<a id="24-logs-in-splunk"></a>
+### <span style="color:hsl(100,80%,45%)">2.4 Logs in Splunk</span>
+
+The application writes its log to the console as text, and as JSON to `logs/learning-openshift.log`. Splunk can collect this file and make it searchable. The code doesn't know about Splunk.
+
+Splunk starts only when you accept its [General Terms](https://www.splunk.com/en_us/legal/splunk-general-terms.html). If you do, copy `.env.example` to `.env` and remove the `#` before the two settings. Then:
+
+```bash
+docker compose up -d splunk        # the first start takes a minute or two
+docker compose rm -sfv splunk      # stop it and delete what it has collected
+```
+
+Open http://localhost:8000 (`admin` / `observability`), choose "Search & Reporting" and search for `index=services`. `index=services level=ERROR` shows only the errors.
+
+Splunk reads the folder `logs` of this repo. Start the application in the main folder of the repo, or set `LOG_DIR`. All `learning-*` projects use port 8000 for Splunk, so run it for one project at a time. [learning-observability](https://github.com/himnay/learning-observability#9-logs-in-splunk) explains how it works, and how it is done in production.
 
 ---
 
