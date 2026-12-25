@@ -49,7 +49,7 @@ This README first gets the app running, then explains OpenShift one concept at a
 
 A request from outside the cluster passes a Route and a Service before it reaches the app:
 
-<img src="images/diagrams/readme-01-the-big-picture.jpg" width="1000" alt="The big picture">
+<img src="images/diagrams/readme-01-the-big-picture.jpg" width="412" alt="The big picture">
 
 The **Route** gives the app a public address and handles TLS. The **Service** is a stable internal address that spreads requests over the app's pods. The pods find the database the same way, through a second Service.
 
