@@ -1,0 +1,8 @@
+flowchart LR
+    client["Browser or curl"] -->|HTTPS| route["Route<br/>(HAProxy router)"]
+    route -->|HTTP| svc["Service<br/>:8080"]
+    svc --> pod1["App pod 1"]
+    svc --> pod2["App pod 2"]
+    pod1 --> pgsvc["Postgres Service<br/>:5432"]
+    pod2 --> pgsvc
+    pgsvc --> pg[("PostgreSQL 16")]

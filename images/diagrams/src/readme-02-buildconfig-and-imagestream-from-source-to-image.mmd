@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant B as BuildConfig
+    participant I as ImageStream
+    participant D as Deployment
+    participant P as Pods
+    B->>B: build the image
+    B->>I: push learning-openshift:latest
+    I->>D: tag moved: write the new image digest
+    D->>P: rolling update, one pod at a time

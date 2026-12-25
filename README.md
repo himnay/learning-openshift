@@ -49,16 +49,7 @@ This README first gets the app running, then explains OpenShift one concept at a
 
 A request from outside the cluster passes a Route and a Service before it reaches the app:
 
-```mermaid
-flowchart LR
-    client["Browser or curl"] -->|HTTPS| route["Route<br/>(HAProxy router)"]
-    route -->|HTTP| svc["Service<br/>:8080"]
-    svc --> pod1["App pod 1"]
-    svc --> pod2["App pod 2"]
-    pod1 --> pgsvc["Postgres Service<br/>:5432"]
-    pod2 --> pgsvc
-    pgsvc --> pg[("PostgreSQL 16")]
-```
+<img src="images/diagrams/readme-01-the-big-picture.jpg" width="1000" alt="The big picture">
 
 The **Route** gives the app a public address and handles TLS. The **Service** is a stable internal address that spreads requests over the app's pods. The pods find the database the same way, through a second Service.
 
@@ -209,17 +200,7 @@ The last row is the price of S2I's convenience. Red Hat publishes OpenJDK builde
 
 An **ImageStream** is a named pointer to images, much like a Git branch is a named pointer to commits. Both builds push to `learning-openshift:latest`. When that tag moves to a new image, OpenShift notices, and this starts the next step without any outside tool:
 
-```mermaid
-sequenceDiagram
-    participant B as BuildConfig
-    participant I as ImageStream
-    participant D as Deployment
-    participant P as Pods
-    B->>B: build the image
-    B->>I: push learning-openshift:latest
-    I->>D: tag moved: write the new image digest
-    D->>P: rolling update, one pod at a time
-```
+<img src="images/diagrams/readme-02-buildconfig-and-imagestream-from-source-to-image.jpg" width="1000" alt="BuildConfig and ImageStream: from source to image">
 
 A build can be started in several ways: by creating the BuildConfig, by `oc start-build`, by a new version of the base image, or, in the S2I file, by a GitHub webhook on every push.
 
