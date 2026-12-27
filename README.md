@@ -64,7 +64,7 @@ On your own machine none of this is needed: Docker Compose runs PostgreSQL and M
 ### <span style="color:hsl(47,80%,50%)">2.1 On your machine</span>
 
 ```bash
-docker compose up -d        # PostgreSQL on host port 5434
+docker compose up -d        # PostgreSQL on host port 5432
 mvn spring-boot:run         # Flyway creates the table at startup
 curl http://localhost:8080/actuator/health
 ```
@@ -188,6 +188,11 @@ On most clusters an outside system such as GitHub Actions builds the image. Open
 
 A **BuildConfig** describes a build: where the source is, how to build it, and where the image goes. This repo has one for each of the two common strategies:
 
+<img src="images/tables/README/buildconfig-and-imagestream-from-source-to-image.webp" width="700" alt="Table: BuildConfig and ImageStream: from source to image (File, How it builds, Do you need a Dockerfile?, Who chooses the JDK?, Java version here)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: BuildConfig and ImageStream: from source to image -->
 | | Docker strategy | Source-to-Image (S2I) |
 |---|---|---|
 | File | [`buildconfig-docker.yaml`](openshift/buildconfig-docker.yaml) | [`buildconfig-s2i.yaml`](openshift/buildconfig-s2i.yaml) |
@@ -195,6 +200,8 @@ A **BuildConfig** describes a build: where the source is, how to build it, and w
 | Do you need a Dockerfile? | yes | no |
 | Who chooses the JDK? | you | the builder image |
 | Java version here | 27, on SapMachine images | 25 |
+
+</details>
 
 The last row is the price of S2I's convenience. Red Hat publishes OpenJDK builder images for long-term-support versions only (as of 2026), so there is none for Java 27. The S2I build therefore tells Maven to compile for Java 25.
 
@@ -211,6 +218,11 @@ A build can be started in several ways: by creating the BuildConfig, by `oc star
 
 You will also meet `DeploymentConfig`, OpenShift's own object from before Kubernetes had Deployments. It has been **deprecated since OCP 4.14**: it still works and gets security fixes, but new work should use `Deployment`. [`deploymentconfig.yaml`](openshift/deploymentconfig.yaml) is here for comparison, so don't apply both.
 
+<img src="images/tables/README/deployment-running-the-image.webp" width="700" alt="Table: Deployment: running the image (Comes from, Creates pods through, Redeploys on a new image, Rollout strategies, Commands during a rollout (pre, mid, post hooks))">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Deployment: running the image -->
 | | `Deployment` | `DeploymentConfig` (deprecated) |
 |---|---|---|
 | Comes from | Kubernetes | OpenShift only |
@@ -219,16 +231,25 @@ You will also meet `DeploymentConfig`, OpenShift's own object from before Kubern
 | Rollout strategies | rolling, recreate | rolling, recreate, custom |
 | Commands during a rollout (`pre`, `mid`, `post` hooks) | no: use a Job or an init container | yes |
 
+</details>
+
 <a id="36-probes-is-this-pod-alive-and-is-it-ready"></a>
 ### <span style="color:hsl(205,80%,58%)">3.6 Probes: is this pod alive, and is it ready?</span>
 
 Kubernetes asks each pod three different questions. Spring Boot Actuator answers them.
 
+<img src="images/tables/README/probes-is-this-pod-alive-and-is-it-ready.webp" width="700" alt="Table: Probes: is this pod alive, and is it ready? (startup, liveness, readiness)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Probes: is this pod alive, and is it ready? -->
 | Probe | Question | Endpoint | If the answer is no |
 |---|---|---|---|
 | startup | Has the app started? | `/actuator/health/liveness` | wait; after 60 seconds, restart the container |
 | liveness | Is the app stuck beyond repair? | `/actuator/health/liveness` | restart the container |
 | readiness | Can it serve requests now? | `/actuator/health/readiness` | send it no traffic, but leave it running |
+
+</details>
 
 **Only readiness includes the database.** If PostgreSQL goes down, restarting the app doesn't help, so liveness must stay green. Readiness turns red, the pods get no traffic, and they are back as soon as the database is. `application.yml` sets this up by adding `db` to the readiness group only. The startup probe avoids plain `/actuator/health` for the same reason: that endpoint includes the database too.
 
@@ -243,11 +264,18 @@ OpenShift accepts `Ingress` objects too and turns them into Routes.
 
 [`route.yaml`](openshift/route.yaml) names no host, so OpenShift generates one from the Route, the Project and the cluster's domain. A Route also decides where TLS ends:
 
+<img src="images/tables/README/route-the-way-in-from-outside.webp" width="700" alt="Table: Route: the way in from outside (edge (used here), reencrypt, passthrough)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Route: the way in from outside -->
 | TLS mode | The router | Use it when |
 |---|---|---|
 | `edge` (used here) | decrypts, then talks plain HTTP to the pod | the network inside the cluster is trusted |
 | `reencrypt` | decrypts, then opens a new TLS connection to the pod | traffic must be encrypted everywhere |
 | `passthrough` | forwards the encrypted bytes unread | the app must see the client's TLS itself, for example for mutual TLS |
+
+</details>
 
 <a id="38-security-what-a-pod-may-do-and-whom-it-may-call"></a>
 ### <span style="color:hsl(120,80%,58%)">3.8 Security: what a pod may do, and whom it may call</span>
@@ -302,6 +330,11 @@ The numbers depend on each other. The quota has to fit four pods, plus one extra
 
 The core is the same Kubernetes everywhere. What differs is what you get on top, and who chose it. In EKS, Amazon runs the Kubernetes control plane for you, and the rest comes from other AWS services.
 
+<img src="images/tables/README/with-plain-kubernetes-and-amazon-eks.webp" width="783" alt="Table: With plain Kubernetes and Amazon EKS (Someone to run the control plane, Node operating system, Traffic from outside, Image builds, Image registry, Redeploy on a new image, Safe pod defaults, NetworkPolicy …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: With plain Kubernetes and Amazon EKS -->
 | You need | Plain Kubernetes | Amazon EKS | OpenShift |
 |---|---|---|---|
 | Someone to run the control plane | you | AWS | you, or Red Hat with the cloud provider (ROSA on AWS, ARO on Azure) |
@@ -319,6 +352,8 @@ The core is the same Kubernetes everywhere. What differs is what you get on top,
 | Command line | `kubectl` | `kubectl` | `oc`, which also does everything `kubectl` does |
 | Platform price | none | about $0.10 per cluster and hour (as of 2026) | Red Hat subscription; none with OKD |
 
+</details>
+
 **EKS** fits a team that is committed to AWS and wants little to operate. **OpenShift** fits when the same platform has to run on several clouds or in your own data centre, or when one vendor should support the whole stack.
 
 Both have their lock-in. Leaving EKS means replacing AWS load balancers, IAM roles and ECR. Leaving OpenShift means replacing `Route`, `BuildConfig`, `ImageStream` and custom SCCs. This repo keeps that part small: the app, its Deployment and its Services are plain Kubernetes.
@@ -328,6 +363,11 @@ Both have their lock-in. Leaving EKS means replacing AWS load balancers, IAM rol
 
 `kubeadm` sets up a Kubernetes cluster on machines you already have. `kOps` also creates the machines, mostly on AWS. In both cases your team owns the cluster from then on.
 
+<img src="images/tables/README/with-kubernetes-you-install-yourself-kops-kubeadm.webp" width="700" alt="Table: With Kubernetes you install yourself (kOps, kubeadm) (Installation, Upgrades, Security defaults, Router, registry, monitoring, Support, Price)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: With Kubernetes you install yourself (kOps, kubeadm) -->
 | | kOps or kubeadm | OpenShift |
 |---|---|---|
 | Installation | every detail is your choice | an installer that also creates the machines, or your own machines |
@@ -337,6 +377,8 @@ Both have their lock-in. Leaving EKS means replacing AWS load balancers, IAM rol
 | Support | community | Red Hat, for the whole stack |
 | Price | only the machines | machines plus subscription |
 
+</details>
+
 This route fits a strong platform team that wants full control and no licence costs.
 
 <a id="43-with-cloud-foundry"></a>
@@ -344,6 +386,11 @@ This route fits a strong platform team that wants full control and no licence co
 
 Cloud Foundry (once Pivotal Cloud Foundry, now part of VMware Tanzu) starts from a different idea. You run `cf push` with your source or JAR; a *buildpack* recognises a Java app and makes it run. You never see a container image or a manifest full of Kubernetes objects.
 
+<img src="images/tables/README/with-cloud-foundry.webp" width="700" alt="Table: With Cloud Foundry (You hand over, You describe, Runs on, Easy, Moves to another platform)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: With Cloud Foundry -->
 | | Cloud Foundry | OpenShift |
 |---|---|---|
 | You hand over | an application | a container image, or source for S2I |
@@ -352,11 +399,18 @@ Cloud Foundry (once Pivotal Cloud Foundry, now part of VMware Tanzu) starts from
 | Easy | getting a standard app online | controlling every detail |
 | Moves to another platform | the app does; the setup doesn't | image and most manifests run on any Kubernetes |
 
+</details>
+
 For a Spring developer who moves from Cloud Foundry, S2I is the familiar part: source in, running app out. The new part is describing the result yourself. That is what this repo's `Dockerfile` and `deployment.yaml` do.
 
 <a id="44-which-one-when"></a>
 ### <span style="color:hsl(140,80%,58%)">4.4 Which one, when?</span>
 
+<img src="images/tables/README/which-one-when.webp" width="700" alt="Table: Which one, when? (All in on AWS, little time for operations, The same platform on premises and on several clouds, A regulated industry that wants one supported, audited stack, A strong platform team, no …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Which one, when? -->
 | Situation | Choose |
 |---|---|
 | All in on AWS, little time for operations | EKS |
@@ -366,6 +420,8 @@ For a Spring developer who moves from Cloud Foundry, S2I is the familiar part: s
 | Leaving Cloud Foundry | OpenShift or EKS; both run standard containers |
 | Learning Kubernetes | any of them: the core API is the same |
 
+</details>
+
 ---
 
 <a id="5-manifest-reference"></a>
@@ -373,6 +429,11 @@ For a Spring developer who moves from Cloud Foundry, S2I is the familiar part: s
 
 Every file in [`openshift/`](openshift/) starts with a comment that says what it is and why it looks that way.
 
+<img src="images/tables/README/manifest-reference.webp" width="701" alt="Table: Manifest reference (configmap.yaml, secret.yaml, postgres.yaml, service.yaml, route.yaml, imagestream.yaml, buildconfig-docker.yaml, deployment.yaml, imagestream-java-builder.yaml, buildconfig-s2i.yaml, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Manifest reference -->
 | File | Creates | OpenShift only? | Part of [2.2](#22-on-openshift)? | Explained in |
 |---|---|:---:|:---:|---|
 | `configmap.yaml` | ConfigMap: database address, Spring profile | | ✓ | the file |
@@ -394,6 +455,8 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 | `limitrange.yaml` | limits per container (cluster admin) | | | [3.3](#33-project-a-namespace-with-an-owner) |
 | `scc.yaml` | an example SCC, not needed (cluster admin) | yes | | [3.8](#38-security-what-a-pod-may-do-and-whom-it-may-call) |
 
+</details>
+
 ---
 
 <a id="6-oc-commands"></a>
@@ -401,6 +464,11 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 
 `oc` is `kubectl` plus the OpenShift commands.
 
+<img src="images/tables/README/oc-commands.webp" width="685" alt="Table: Oc commands (oc login -u developer https://api.crc.testing:6443, oc project, oc new-project learning-openshift, oc apply -f openshift/.yaml, oc process -f openshift/template.yaml -p KEY=VALUE | oc apply -f -, …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Oc commands -->
 | Command | What it does |
 |---|---|
 | `oc login -u developer https://api.crc.testing:6443` | log in to the local cluster |
@@ -426,6 +494,8 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 | `oc describe scc restricted-v2` | what the default SCC allows |
 | `oc adm policy add-scc-to-user learning-openshift-fixed-uid-scc -z default` | grant the example SCC to a ServiceAccount (cluster admin) |
 
+</details>
+
 ---
 
 <a id="7-the-application"></a>
@@ -434,6 +504,11 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 <a id="71-stack"></a>
 ### <span style="color:hsl(330,80%,58%)">7.1 Stack</span>
 
+<img src="images/tables/README/stack.webp" width="700" alt="Table: Stack (Java, Spring Boot, Data, JSON, Metrics, Tests, Build)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Stack -->
 | | |
 |---|---|
 | Java | 27 (the S2I build uses 25) |
@@ -444,9 +519,16 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 | Tests | JUnit 6, Mockito, AssertJ, Testcontainers |
 | Build | Maven 3.9, or the wrapper `./mvnw` |
 
+</details>
+
 <a id="72-rest-api"></a>
 ### <span style="color:hsl(107,80%,58%)">7.2 REST API</span>
 
+<img src="images/tables/README/rest-api.webp" width="700" alt="Table: REST API (POST, GET, GET, PUT, DELETE)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: REST API -->
 | Method | Path | Success | Errors |
 |---|---|---|---|
 | POST | `/api/v1/books` | `201` with a `Location` header | `400` invalid, `409` isbn exists |
@@ -454,6 +536,8 @@ Every file in [`openshift/`](openshift/) starts with a comment that says what it
 | GET | `/api/v1/books/{id}` | `200` | `404` |
 | PUT | `/api/v1/books/{id}` | `200`, replaces the whole book | `400`, `404`, `409` |
 | DELETE | `/api/v1/books/{id}` | `204` | `404` |
+
+</details>
 
 ```bash
 BASE=http://localhost:8080/api/v1/books
@@ -501,6 +585,11 @@ The service looks up the isbn before it writes. Two simultaneous requests can bo
 <a id="73-tests"></a>
 ### <span style="color:hsl(245,80%,58%)">7.3 Tests</span>
 
+<img src="images/tables/README/tests.webp" width="700" alt="Table: Tests (BookServiceTest, BookControllerWebMvcTest, BookRepositoryDataJpaTest, OpenshiftApplicationTests, BookControllerIT, ActuatorIT)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Tests -->
 | Test | Checks | Loads | Runs with |
 |---|---|---|---|
 | `BookServiceTest` | the rules, with a fake repository | no Spring | `mvn test` |
@@ -509,6 +598,8 @@ The service looks up the isbn before it writes. Two simultaneous requests can bo
 | `OpenshiftApplicationTests` | the whole application starts | everything ([`@SpringBootTest`][SpringBootTest]) | `mvn test` |
 | `BookControllerIT` | a book's whole life, over HTTP and real PostgreSQL | everything | `mvn verify` |
 | `ActuatorIT` | what the probes and `/actuator/info` answer | everything | `mvn verify` |
+
+</details>
 
 The last two names end in `IT` (integration test), which is why only `mvn verify` runs them. Testcontainers starts a real PostgreSQL for the tests that need one, so Docker has to be running. Tests in the same Maven step share one container.
 
@@ -532,6 +623,11 @@ learning-openshift/
 <a id="75-commands"></a>
 ### <span style="color:hsl(160,80%,58%)">7.5 Commands</span>
 
+<img src="images/tables/README/commands.webp" width="700" alt="Table: Commands (mvn spring-boot:run, mvn verify, mvn verify -Psecurity-scan, mvn test -Pmutation-test, mvn dependency:tree, docker compose down, docker compose exec postgres psql -U admin -d postgres -c …)">
+
+<details><summary>Table as text (to search, copy and use the links)</summary>
+
+<!-- title: Commands -->
 | Command | What it does |
 |---|---|
 | `mvn spring-boot:run` | run the app with the `local` profile |
@@ -540,8 +636,10 @@ learning-openshift/
 | `mvn test -Pmutation-test` | mutation testing with PIT |
 | `mvn dependency:tree` | show all dependencies |
 | `docker compose down` | stop PostgreSQL; the data stays in its volume |
-| `docker compose exec postgres psql -U openshift -d openshift_db -c 'table flyway_schema_history'` | show the applied migrations |
+| `docker compose exec postgres psql -U admin -d postgres -c 'table flyway_schema_history'` | show the applied migrations |
 | `docker build --build-context m2=$HOME/.m2/repository/com/org -t learning-openshift .` | build the image locally; the extra context supplies the parent POMs |
+
+</details>
 
 `/actuator/info` shows the build and, for a local build, the Git commit. In-cluster builds skip the Git part, because OpenShift hands them the source without its history.
 
@@ -563,7 +661,7 @@ learning-openshift/
 - **`@WebMvcTest` or `@DataJpaTest` can't be found:** Spring Boot 4 moved them into modules of their own, `spring-boot-webmvc-test`, `spring-boot-data-jpa-test` and `spring-boot-jdbc-test`, and into new packages.
 - **`ObjectMapper` can't be found:** Spring Boot 4 uses Jackson 3, so the package is `tools.jackson.databind`, not `com.fasterxml.jackson.databind`.
 - **An error response isn't the one from `GlobalExceptionHandler`:** Spring has a handler of its own for the same exceptions, enabled by `spring.mvc.problemdetails.enabled`. [`@Order(Ordered.HIGHEST_PRECEDENCE)`][Order] on ours makes it win.
-- **Port 5434:** this repo doesn't use PostgreSQL's usual port, so that it can run next to the other `learning-*` repos.
+- **Port 5432:** all `learning-*` repos use the same local database settings (`postgres`, `admin` / `admin`), so run one repo's PostgreSQL at a time.
 
 ---
 
