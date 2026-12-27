@@ -5,15 +5,15 @@ services:
     image: postgres:16-alpine
     container_name: openshift-postgres
     ports:
-      - "5434:5432"
+      - "5432:5432"
     environment:
-      POSTGRES_DB: openshift_db
-      POSTGRES_USER: openshift
-      POSTGRES_PASSWORD: openshift
+      POSTGRES_DB: postgres
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U openshift -d openshift_db"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
