@@ -64,12 +64,11 @@ On your own machine none of this is needed: Docker Compose runs PostgreSQL and M
 ### <span style="color:hsl(47,80%,50%)">2.1 On your machine</span>
 
 ```bash
-docker compose -f docker-compose.postgres.yml up -d --wait   # port 5432
 mvn spring-boot:run         # Flyway creates the table at startup
 curl http://localhost:8080/actuator/health
 ```
 
-The database is a PostgreSQL container that all my projects share (`docker-compose.postgres.yml`, the same file in every repo). If it runs already, the command changes nothing. The tables of this project are in the schema `openshift`.
+The database is the PostgreSQL 19 installed on the machine itself: `localhost:5432`, database `postgres`, user and password `admin`. All my projects share it, and the tables of this one are in the schema `openshift`. On a new machine, [install PostgreSQL](https://www.postgresql.org/download/) and create the user with `sudo -u postgres psql -c "create role admin superuser login password 'admin'"`.
 
 [Section 7.2](#72-rest-api) has requests to try.
 
@@ -613,7 +612,6 @@ The last two names end in `IT` (integration test), which is why only `mvn verify
 ```text
 learning-openshift/
 ├── pom.xml                  parent: super-pom, which imports learning-bom
-├── docker-compose.postgres.yml PostgreSQL for local work, shared by all projects
 ├── docker-compose.yml       Splunk
 ├── Dockerfile               used by openshift/buildconfig-docker.yaml
 ├── openshift/               the manifests
@@ -638,8 +636,8 @@ learning-openshift/
 | `mvn verify -Psecurity-scan` | check dependencies for known vulnerabilities (OWASP) |
 | `mvn test -Pmutation-test` | mutation testing with PIT |
 | `mvn dependency:tree` | show all dependencies |
-| `docker compose -f docker-compose.postgres.yml down` | stop PostgreSQL for all projects; the data stays in its volume |
-| `docker exec shared-postgres psql -U admin -d postgres -c 'table openshift.flyway_schema_history'` | show the applied migrations |
+| `sudo systemctl stop postgresql` | stop PostgreSQL for all projects; the data stays |
+| `PGPASSWORD=admin psql -h localhost -U admin -d postgres -c 'table openshift.flyway_schema_history'` | show the applied migrations |
 | `docker build --build-context m2=$HOME/.m2/repository/com/org -t learning-openshift .` | build the image locally; the extra context supplies the parent POMs |
 
 </details>
@@ -664,7 +662,7 @@ learning-openshift/
 - **`@WebMvcTest` or `@DataJpaTest` can't be found:** Spring Boot 4 moved them into modules of their own, `spring-boot-webmvc-test`, `spring-boot-data-jpa-test` and `spring-boot-jdbc-test`, and into new packages.
 - **`ObjectMapper` can't be found:** Spring Boot 4 uses Jackson 3, so the package is `tools.jackson.databind`, not `com.fasterxml.jackson.databind`.
 - **An error response isn't the one from `GlobalExceptionHandler`:** Spring has a handler of its own for the same exceptions, enabled by `spring.mvc.problemdetails.enabled`. [`@Order(Ordered.HIGHEST_PRECEDENCE)`][Order] on ours makes it win.
-- **Port 5432 is taken:** something other than the container `shared-postgres` uses it. `docker ps` shows whether it is an older container of one of the projects.
+- **Port 5432 is taken:** the PostgreSQL service of the machine can't start then. `docker ps` shows whether an old database container uses the port.
 
 ---
 
