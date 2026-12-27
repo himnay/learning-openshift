@@ -64,10 +64,12 @@ On your own machine none of this is needed: Docker Compose runs PostgreSQL and M
 ### <span style="color:hsl(47,80%,50%)">2.1 On your machine</span>
 
 ```bash
-docker compose up -d        # PostgreSQL on host port 5432
+docker compose -f docker-compose.postgres.yml up -d --wait   # port 5432
 mvn spring-boot:run         # Flyway creates the table at startup
 curl http://localhost:8080/actuator/health
 ```
+
+The database is a PostgreSQL container that all my projects share (`docker-compose.postgres.yml`, the same file in every repo). If it runs already, the command changes nothing. The tables of this project are in the schema `openshift`.
 
 [Section 7.2](#72-rest-api) has requests to try.
 
@@ -611,7 +613,8 @@ The last two names end in `IT` (integration test), which is why only `mvn verify
 ```text
 learning-openshift/
 ├── pom.xml                  parent: super-pom, which imports learning-bom
-├── docker-compose.yml       PostgreSQL for local work
+├── docker-compose.postgres.yml PostgreSQL for local work, shared by all projects
+├── docker-compose.yml       Splunk
 ├── Dockerfile               used by openshift/buildconfig-docker.yaml
 ├── openshift/               the manifests
 └── src/
@@ -635,8 +638,8 @@ learning-openshift/
 | `mvn verify -Psecurity-scan` | check dependencies for known vulnerabilities (OWASP) |
 | `mvn test -Pmutation-test` | mutation testing with PIT |
 | `mvn dependency:tree` | show all dependencies |
-| `docker compose down` | stop PostgreSQL; the data stays in its volume |
-| `docker compose exec postgres psql -U admin -d postgres -c 'table flyway_schema_history'` | show the applied migrations |
+| `docker compose -f docker-compose.postgres.yml down` | stop PostgreSQL for all projects; the data stays in its volume |
+| `docker exec shared-postgres psql -U admin -d postgres -c 'table openshift.flyway_schema_history'` | show the applied migrations |
 | `docker build --build-context m2=$HOME/.m2/repository/com/org -t learning-openshift .` | build the image locally; the extra context supplies the parent POMs |
 
 </details>
@@ -661,7 +664,7 @@ learning-openshift/
 - **`@WebMvcTest` or `@DataJpaTest` can't be found:** Spring Boot 4 moved them into modules of their own, `spring-boot-webmvc-test`, `spring-boot-data-jpa-test` and `spring-boot-jdbc-test`, and into new packages.
 - **`ObjectMapper` can't be found:** Spring Boot 4 uses Jackson 3, so the package is `tools.jackson.databind`, not `com.fasterxml.jackson.databind`.
 - **An error response isn't the one from `GlobalExceptionHandler`:** Spring has a handler of its own for the same exceptions, enabled by `spring.mvc.problemdetails.enabled`. [`@Order(Ordered.HIGHEST_PRECEDENCE)`][Order] on ours makes it win.
-- **Port 5432:** all `learning-*` repos use the same local database settings (`postgres`, `admin` / `admin`), so run one repo's PostgreSQL at a time.
+- **Port 5432 is taken:** something other than the container `shared-postgres` uses it. `docker ps` shows whether it is an older container of one of the projects.
 
 ---
 

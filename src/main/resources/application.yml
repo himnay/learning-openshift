@@ -22,6 +22,7 @@ spring:
     password: ${POSTGRES_PASSWORD:admin}
     driver-class-name: org.postgresql.Driver
     hikari:
+      schema: openshift   # own schema: other projects use the same database
       pool-name: OpenshiftHikariPool
       maximum-pool-size: 10
       minimum-idle: 2
@@ -36,6 +37,7 @@ spring:
         jdbc:
           time_zone: UTC
   flyway:
+    default-schema: openshift   # Flyway creates it at the first start
     enabled: true
     locations: classpath:db/migration
     baseline-on-migrate: true
